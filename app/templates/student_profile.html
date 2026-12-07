@@ -1,0 +1,76 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .profile-card {
+            background: white;
+            max-width: 500px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        h2 {
+            color: #123b64;
+        }
+
+        .detail {
+            margin: 20px 0;
+        }
+
+        a {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="profile-card">
+        <h2>My Student Profile</h2>
+
+        <div class="detail">
+            <strong>Full Name:</strong> {{ user.full_name }}
+        </div>
+
+        <div class="detail">
+            <strong>Matric Number:</strong> {{ user.matric_number }}
+        </div>
+
+        <div class="detail">
+            <strong>Email:</strong> {{ user.email }}
+        </div>
+
+        <div class="detail">
+            <strong>Role:</strong> {{ user.role }}
+        </div>
+
+       <a href="/student/dashboard">Back to Dashboard</a>
+
+<a href="/logout" style="
+    background: #123b64;
+    margin-left: 10px;
+">Logout</a>
+    </div>
+
+</body>
+</html>
+

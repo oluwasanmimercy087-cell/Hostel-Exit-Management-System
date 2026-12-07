@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #123b64;
+            color: white;
+            padding: 22px 30px;
+        }
+
+        header h2 {
+            margin: 0;
+        }
+
+        .container {
+            padding: 30px;
+        }
+
+        .welcome {
+            color: #123b64;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            color: #123b64;
+        }
+
+        .card a {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+
+        .card a:hover {
+            background: #1d4ed8;
+        }
+    </style>
+</head>
+
+<body>
+
+
+<header style="display: flex; justify-content: space-between; align-items: center;">
+
+    <h2>Hostel Exit Management System</h2>
+
+    <a href="/logout" style="
+        background: white;
+        color: #123b64;
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+    ">Logout</a>
+
+</header>
+
+
+<div class="container">
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+        {% for message in messages %}
+            <p style="background: #dcfce7; color: #166534; padding: 12px; border-radius: 6px;">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+   <h1 class="welcome">Welcome, {{ full_name }}!</h1>
+    <p>Manage your hostel exit requests from your dashboard.</p>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>New Exit Request</h3>
+            <p>Submit a request to leave the hostel.</p>
+           <a href="/exit-request">Make Request</a>
+          
+        </div>
+
+        <div class="card">
+            <h3>Request History</h3>
+            <p>View your previous exit requests and their status.</p>
+            <a href="/request-history">View History</a>
+        </div>
+
+        <div class="card">
+            <h3>My Profile</h3>
+            <p>View your student account information.</p>
+            <a href="/student/profile">View Profile</a>
+        </div>
+
+    </div>
+
+</div>
+
+</body>
+</html>

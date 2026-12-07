@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Admin Account</title>
+</head>
+<body>
+
+    <h1>Create Admin Account</h1>
+
+    <form method="POST" action="/create-admin">
+
+        <label>Full Name</label>
+        <input type="text" name="full_name" required>
+
+        <br><br>
+
+        <label>Email</label>
+        <input type="email" name="email" required>
+
+        <br><br>
+
+        <label>Password</label>
+        <input type="password" name="password" minlength="8" required>
+
+        <br><br>
+
+        <button type="submit">Create Admin</button>
+
+    </form>
+
+</body>
+</html>

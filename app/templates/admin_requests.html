@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Exit Requests</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #123b64;
+        }
+
+        .request-card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+
+        .status {
+            font-weight: bold;
+            color: #d97706;
+        }
+
+        a {
+            color: #2563eb;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>All Student Exit Requests</h1>
+
+    {% if requests %}
+        {% for item in requests %}
+
+            <div class="request-card">
+
+                <h3>Request #{{ item.id }}</h3>
+
+                <p><strong>Student Name:</strong> {{ item.full_name }}</p>
+
+                <p><strong>Matric Number:</strong> {{ item.matric_number }}</p>
+
+                <p><strong>Destination:</strong> {{ item.destination }}</p>
+
+                <p><strong>Reason:</strong> {{ item.reason }}</p>
+
+                <p><strong>Departure:</strong> {{ item.departure }}</p>
+
+                <p><strong>Expected Return:</strong> {{ item.expected_return }}</p>
+
+                <p>Status: <span class="status">{{ item.status }}</span></p>
+
+{% if item.status == 'Pending' %}
+
+    <form action="{{ url_for('main.update_request', request_id=item.id) }}" method="POST">
+
+        <label>Reason (optional):</label>
+        <input type="text" name="admin_reason"
+               placeholder="Enter reason">
+
+        <button type="submit" name="status" value="Approved">
+            Approve
+        </button>
+
+        <button type="submit" name="status" value="Rejected">
+            Reject
+        </button>
+
+    </form>
+
+{% endif %}
+
+{% if item.status == 'Approved' %}
+
+    <hr>
+
+    <h4>Record Actual Exit and Return</h4>
+
+    <form action="{{ url_for('main.record_times', request_id=item.id) }}"
+          method="POST">
+
+        <label>Actual Departure:</label>
+        <input
+            type="datetime-local"
+            name="actual_departure"
+            value="{{ item.actual_departure or '' }}"
+        >
+
+        <br><br>
+
+        <label>Actual Return:</label>
+        <input
+            type="datetime-local"
+            name="actual_return"
+            value="{{ item.actual_return or '' }}"
+        >
+
+        <br><br>
+
+        <button type="submit">Save Actual Times</button>
+
+    </form>
+
+{% endif %}
+
+<p><strong>Recorded Departure:</strong>
+    {{ item.actual_departure or 'Not recorded' }}
+</p>
+
+<p><strong>Recorded Return:</strong>
+    {{ item.actual_return or 'Not recorded' }}
+</p>
+
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No exit requests have been submitted yet.</p>
+
+    {% endif %}
+
+    <a href="/admin/dashboard">Back to Admin Dashboard</a>
+
+</body>
+</html>

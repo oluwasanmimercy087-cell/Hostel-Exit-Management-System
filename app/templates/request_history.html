@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Request History</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #123b64;
+            color: white;
+            padding: 20px 30px;
+            margin: -30px -30px 30px;
+        }
+
+        h1 {
+            color: #123b64;
+        }
+
+        header h1 {
+            color: white;
+            margin: 0;
+        }
+
+        .request-card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .request-card h3 {
+            color: #123b64;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .Pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .Approved {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .Rejected {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .decision {
+            background: #f8fafc;
+            padding: 15px;
+            border-left: 4px solid #2563eb;
+            margin-top: 15px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 18px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        .back-button:hover {
+            background: #1d4ed8;
+        }
+
+        .empty {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header style="display: flex; justify-content: space-between; align-items: center;">
+
+    <h1>Hostel Exit Management System</h1>
+
+    <a href="/logout" style="
+        background: white;
+        color: #123b64;
+        padding: 10px 15px;
+        border-radius: 6px;
+        text-decoration: none;
+    ">Logout</a>
+
+</header>
+
+<h1>My Exit Request History</h1>
+
+<p>View your submitted requests and their current status.</p>
+
+{% if requests %}
+
+    {% for item in requests %}
+
+        <div class="request-card">
+
+            <h3>Request #{{ item.id }}</h3>
+
+            <p><strong>Destination:</strong> {{ item.destination }}</p>
+
+            <p><strong>Reason:</strong> {{ item.reason }}</p>
+
+            <p><strong>Planned Departure:</strong> {{ item.departure }}</p>
+
+            <p><strong>Expected Return:</strong> {{ item.expected_return }}</p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status {{ item.status }}">
+                    {{ item.status }}
+                </span>
+            </p>
+
+            <div class="decision">
+                <h4>Admin Decision</h4>
+
+                {% if item.status == 'Pending' %}
+                    <p>Your request is awaiting admin review.</p>
+                {% elif item.status == 'Approved' %}
+                    <p>Your exit request has been approved.</p>
+                {% elif item.status == 'Rejected' %}
+                    <p>Your exit request has been rejected.</p>
+                {% endif %}
+
+                {% if item.admin_reason %}
+                    <p><strong>Admin's Reason:</strong> {{ item.admin_reason }}</p>
+                {% endif %}
+            </div>
+
+            <h4>Actual Exit Records</h4>
+
+            <p>
+                <strong>Actual Departure:</strong>
+                {{ item.actual_departure or 'Not yet recorded' }}
+            </p>
+
+            <p>
+                <strong>Actual Return:</strong>
+                {{ item.actual_return or 'Not yet recorded' }}
+            </p>
+
+        </div>
+
+    {% endfor %}
+
+{% else %}
+
+    <div class="empty">
+        <p>You have not submitted any exit requests yet.</p>
+    </div>
+
+{% endif %}
+
+<a href="/student/dashboard" class="back-button">
+    Back to Dashboard
+</a>
+
+</body>
+</html>

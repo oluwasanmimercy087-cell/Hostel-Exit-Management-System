@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Exit Request</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            background: #f1f5f9;
+        }
+
+        .container {
+            background: white;
+            max-width: 550px;
+            margin: 30px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        h1 {
+            color: #123b64;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: #64748b;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            background: #123b64;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #1e5689;
+        }
+
+        .back {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>New Exit Request</h1>
+
+        <p class="subtitle">
+            Fill in the details below to request permission to leave the hostel.
+        </p>
+
+        <form method="POST" action="/exit-request">
+
+            <label for="destination">Destination</label>
+            <input type="text" id="destination" name="destination"
+                   placeholder="Where are you going?" required>
+
+            <label for="reason">Reason for leaving</label>
+            <textarea id="reason" name="reason"
+                      placeholder="Explain why you need to leave..."
+                      required></textarea>
+
+            <label for="departure">Departure date and time</label>
+            <input type="datetime-local" id="departure"
+                   name="departure" required>
+
+            <label for="return">Expected return date and time</label>
+            <input type="datetime-local" id="return"
+                   name="return" required>
+
+            <button type="submit">Submit Exit Request</button>
+
+        </form>
+
+        <a href="/student/dashboard" class="back">Back to Dashboard</a>
+
+    </div>
+
+</body>
+</html>
