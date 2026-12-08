@@ -52,10 +52,10 @@ def init_db():
 
 
 def ensure_admin():
-    """Create an admin account from environment variables (if it doesn't exist)."""
+    """Create the admin from environment variables. The name is refreshed on every start."""
     email = os.environ.get("ADMIN_EMAIL")
     password = os.environ.get("ADMIN_PASSWORD")
-    name = os.environ.get("ADMIN_NAME", "Administrator")
+    name = os.environ.get("ADMIN_NAME", "Admin")
 
     if not email or not password:
         return
@@ -64,18 +64,22 @@ def ensure_admin():
 
     try:
         connection.execute("""
-            INSERT OR IGNORE INTO users (full_name, email, password_hash, role)
+            INSERT INTO users (full_name, email, password_hash, role)
             VALUES (?, ?, ?, 'admin')
+            ON CONFLICT(email) DO UPDATE SET full_name = excluded.full_name
         """, (name, email.strip().lower(), generate_password_hash(password)))
 
         connection.commit()
+
+    except sqlite3.IntegrityError:
+        pass
 
     finally:
         connection.close()
 
 
 def ensure_student():
-    """Create a test student account from environment variables (if it doesn't exist)."""
+    """Create the test student from environment variables. The name is refreshed on every start."""
     email = os.environ.get("STUDENT_EMAIL")
     password = os.environ.get("STUDENT_PASSWORD")
     name = os.environ.get("STUDENT_NAME", "Student")
@@ -88,11 +92,15 @@ def ensure_student():
 
     try:
         connection.execute("""
-            INSERT OR IGNORE INTO users (full_name, matric_number, email, password_hash, role)
+            INSERT INTO users (full_name, matric_number, email, password_hash, role)
             VALUES (?, ?, ?, ?, 'student')
+            ON CONFLICT(email) DO UPDATE SET full_name = excluded.full_name
         """, (name, matric, email.strip().lower(), generate_password_hash(password)))
 
         connection.commit()
+
+    except sqlite3.IntegrityError:
+        pass
 
     finally:
         connection.close()
