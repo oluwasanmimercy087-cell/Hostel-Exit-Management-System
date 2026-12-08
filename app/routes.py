@@ -1,13 +1,13 @@
+import sqlite3
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import get_db_connection
-import psycopg
 
 main = Blueprint('main', __name__)
 
 
 def login_required(role):
-    """Return a redirect response if the user isn't logged in with the right role, else None."""
+    """Return a redirect if the user isn't logged in with the right role, else None."""
     if 'user_id' not in session or session.get('role') != role:
         return redirect(url_for('main.home'))
     return None
@@ -26,7 +26,7 @@ def login():
     connection = get_db_connection()
 
     user = connection.execute(
-        'SELECT * FROM users WHERE email = %s',
+        'SELECT * FROM users WHERE email = ?',
         (email,)
     ).fetchone()
 
@@ -66,7 +66,7 @@ def register():
             connection.execute("""
                 INSERT INTO users
                 (full_name, matric_number, email, password_hash, role)
-                VALUES (%s, %s, %s, %s, 'student')
+                VALUES (?, ?, ?, ?, 'student')
             """, (full_name, matric_number, email, password_hash))
 
             connection.commit()
@@ -74,7 +74,7 @@ def register():
 
             return redirect(url_for('main.home'))
 
-        except psycopg.IntegrityError:
+        except sqlite3.IntegrityError:
             flash('This email or matric number is already registered.')
 
         finally:
@@ -106,7 +106,7 @@ def exit_request():
         connection.execute("""
             INSERT INTO exit_requests
             (user_id, destination, reason, departure, expected_return)
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES (?, ?, ?, ?, ?)
         """, (
             session['user_id'],
             destination,
@@ -135,8 +135,8 @@ def request_history():
 
     requests = connection.execute("""
         SELECT * FROM exit_requests
-        WHERE user_id = %s
-        ORDER BY created_at DESC
+        WHERE user_id = ?
+        ORDER BY created_at DESC, id DESC
     """, (session['user_id'],)).fetchall()
 
     connection.close()
@@ -154,11 +154,15 @@ def student_dashboard():
     connection = get_db_connection()
 
     user = connection.execute(
-        'SELECT full_name FROM users WHERE id = %s',
+        'SELECT full_name FROM users WHERE id = ?',
         (session['user_id'],)
     ).fetchone()
 
     connection.close()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for('main.home'))
 
     return render_template('student_dashboard.html', full_name=user['full_name'])
 
@@ -173,11 +177,15 @@ def student_profile():
     connection = get_db_connection()
 
     user = connection.execute(
-        'SELECT full_name, matric_number, email, role FROM users WHERE id = %s',
+        'SELECT full_name, matric_number, email, role FROM users WHERE id = ?',
         (session['user_id'],)
     ).fetchone()
 
     connection.close()
+
+    if user is None:
+        session.clear()
+        return redirect(url_for('main.home'))
 
     return render_template('student_profile.html', user=user)
 
@@ -205,7 +213,7 @@ def admin_requests():
         SELECT exit_requests.*, users.full_name, users.matric_number
         FROM exit_requests
         JOIN users ON exit_requests.user_id = users.id
-        ORDER BY exit_requests.created_at DESC
+        ORDER BY exit_requests.created_at DESC, exit_requests.id DESC
     """).fetchall()
 
     connection.close()
@@ -231,8 +239,8 @@ def update_request(request_id):
 
     connection.execute("""
         UPDATE exit_requests
-        SET status = %s, admin_reason = %s
-        WHERE id = %s
+        SET status = ?, admin_reason = ?
+        WHERE id = ?
     """, (status, admin_reason, request_id))
 
     connection.commit()
@@ -257,9 +265,9 @@ def record_times(request_id):
 
     result = connection.execute("""
         UPDATE exit_requests
-        SET actual_departure = COALESCE(%s::timestamp, actual_departure),
-            actual_return    = COALESCE(%s::timestamp, actual_return)
-        WHERE id = %s AND status = 'Approved'
+        SET actual_departure = COALESCE(?, actual_departure),
+            actual_return    = COALESCE(?, actual_return)
+        WHERE id = ? AND status = 'Approved'
     """, (actual_departure, actual_return, request_id))
 
     updated = result.rowcount
