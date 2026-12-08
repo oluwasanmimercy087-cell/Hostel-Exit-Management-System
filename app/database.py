@@ -1,7 +1,7 @@
 import os
 import psycopg
 from psycopg.rows import dict_row
-from flask import current_app
+from werkzeug.security import generate_password_hash
 
 
 def get_db_connection():
@@ -50,6 +50,55 @@ def init_db():
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+
+def ensure_admin():
+    """Create an admin account from environment variables (if it doesn't exist)."""
+    email = os.environ.get("ADMIN_EMAIL")
+    password = os.environ.get("ADMIN_PASSWORD")
+    name = os.environ.get("ADMIN_NAME", "Administrator")
+
+    if not email or not password:
+        return
+
+    connection = get_db_connection()
+
+    try:
+        connection.execute("""
+            INSERT INTO users (full_name, email, password_hash, role)
+            VALUES (%s, %s, %s, 'admin')
+            ON CONFLICT DO NOTHING
+        """, (name, email.strip().lower(), generate_password_hash(password)))
+
+        connection.commit()
+
+    finally:
+        connection.close()
+
+
+def ensure_student():
+    """Create a test student account from environment variables (if it doesn't exist)."""
+    email = os.environ.get("STUDENT_EMAIL")
+    password = os.environ.get("STUDENT_PASSWORD")
+    name = os.environ.get("STUDENT_NAME", "Student")
+    matric = os.environ.get("STUDENT_MATRIC", "STU0001")
+
+    if not email or not password:
+        return
+
+    connection = get_db_connection()
+
+    try:
+        connection.execute("""
+            INSERT INTO users (full_name, matric_number, email, password_hash, role)
+            VALUES (%s, %s, %s, %s, 'student')
+            ON CONFLICT DO NOTHING
+        """, (name, matric, email.strip().lower(), generate_password_hash(password)))
 
         connection.commit()
 
