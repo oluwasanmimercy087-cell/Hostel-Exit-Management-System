@@ -6,6 +6,14 @@ from app.database import get_db_connection
 main = Blueprint('main', __name__)
 
 
+def clean_name(full_name):
+    """If the saved name is actually an email, show a readable name instead."""
+    if full_name and '@' in full_name:
+        full_name = full_name.split('@')[0]
+        full_name = full_name.replace('.', ' ').replace('_', ' ').title()
+    return full_name
+
+
 def login_required(role):
     """Return a redirect if the user isn't logged in with the right role, else None."""
     if 'user_id' not in session or session.get('role') != role:
@@ -56,6 +64,10 @@ def register():
 
         if len(password) < 8:
             flash('Password must be at least 8 characters long.')
+            return redirect(url_for('main.register'))
+
+        if '@' in full_name:
+            flash('Please enter your real name, not an email address.')
             return redirect(url_for('main.register'))
 
         password_hash = generate_password_hash(password)
@@ -164,7 +176,10 @@ def student_dashboard():
         session.clear()
         return redirect(url_for('main.home'))
 
-    return render_template('student_dashboard.html', full_name=user['full_name'])
+    return render_template(
+        'student_dashboard.html',
+        full_name=clean_name(user['full_name'])
+    )
 
 
 @main.route('/student/profile')
@@ -186,6 +201,9 @@ def student_profile():
     if user is None:
         session.clear()
         return redirect(url_for('main.home'))
+
+    user = dict(user)
+    user['full_name'] = clean_name(user['full_name'])
 
     return render_template('student_profile.html', user=user)
 
