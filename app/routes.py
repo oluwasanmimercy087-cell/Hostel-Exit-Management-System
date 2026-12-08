@@ -1,9 +1,18 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session
-from werkzeug.security import  generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from app.database import get_db_connection
 import psycopg
 
 main = Blueprint('main', __name__)
+
+
+def login_required(role):
+    """Return a redirect response if the user isn't logged in with the right role, else None."""
+    if 'user_id' not in session or session.get('role') != role:
+        return redirect(url_for('main.home'))
+    return None
+
+
 @main.route('/')
 def home():
     return render_template('login.html')
@@ -11,7 +20,7 @@ def home():
 
 @main.route('/login', methods=['POST'])
 def login():
-    email = request.form['email']
+    email = request.form['email'].strip().lower()
     password = request.form['password']
 
     connection = get_db_connection()
@@ -24,13 +33,13 @@ def login():
     connection.close()
 
     if user and check_password_hash(user['password_hash'], password):
+        session.clear()
         session['user_id'] = user['id']
         session['role'] = user['role']
 
         if user['role'] == 'admin':
             return redirect(url_for('main.admin_dashboard'))
-        else:
-            return redirect(url_for('main.student_dashboard'))
+        return redirect(url_for('main.student_dashboard'))
 
     flash('Invalid email or password.')
     return redirect(url_for('main.home'))
@@ -40,9 +49,9 @@ def login():
 def register():
 
     if request.method == 'POST':
-        full_name = request.form['full_name']
-        matric_number = request.form['matric_number']
-        email = request.form['email']
+        full_name = request.form['full_name'].strip()
+        matric_number = request.form['matric_number'].strip()
+        email = request.form['email'].strip().lower()
         password = request.form['password']
 
         if len(password) < 8:
@@ -73,14 +82,13 @@ def register():
 
     return render_template('register.html')
 
+
 @main.route('/exit-request', methods=['GET', 'POST'])
 def exit_request():
 
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
-
-    if session.get('role') != 'student':
-        return redirect(url_for('main.home'))
+    denied = login_required('student')
+    if denied:
+        return denied
 
     if request.method == 'POST':
 
@@ -114,14 +122,14 @@ def exit_request():
         return redirect(url_for('main.student_dashboard'))
 
     return render_template('exit_request.html')
+
+
 @main.route('/request-history')
 def request_history():
 
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
-
-    if session.get('role') != 'student':
-        return redirect(url_for('main.home'))
+    denied = login_required('student')
+    if denied:
+        return denied
 
     connection = get_db_connection()
 
@@ -133,19 +141,15 @@ def request_history():
 
     connection.close()
 
-    return render_template(
-        'request_history.html',
-        requests=requests
-    )
+    return render_template('request_history.html', requests=requests)
+
 
 @main.route('/student/dashboard')
 def student_dashboard():
 
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
-
-    if session.get('role') != 'student':
-        return redirect(url_for('main.home'))
+    denied = login_required('student')
+    if denied:
+        return denied
 
     connection = get_db_connection()
 
@@ -156,19 +160,15 @@ def student_dashboard():
 
     connection.close()
 
-    return render_template(
-        'student_dashboard.html',
-        full_name=user['full_name']
-    )
+    return render_template('student_dashboard.html', full_name=user['full_name'])
 
 
 @main.route('/student/profile')
 def student_profile():
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
 
-    if session.get('role') != 'student':
-        return redirect(url_for('main.home'))
+    denied = login_required('student')
+    if denied:
+        return denied
 
     connection = get_db_connection()
 
@@ -181,50 +181,23 @@ def student_profile():
 
     return render_template('student_profile.html', user=user)
 
+
 @main.route('/admin/dashboard')
 def admin_dashboard():
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
 
-    if session.get('role') != 'admin':
-        return redirect(url_for('main.home'))
+    denied = login_required('admin')
+    if denied:
+        return denied
 
     return render_template('admin_dashboard.html')
-@main.route('/create-admin', methods=['GET', 'POST'])
-def create_admin():
-    if request.method == 'POST':
-        full_name = request.form['full_name']
-        email = request.form['email']
-        password = request.form['password']
 
-        if len(password) < 8:
-            flash('Password must be at least 8 characters.')
-            return redirect(url_for('main.create_admin'))
-
-        password_hash = generate_password_hash(password)
-
-        connection = get_db_connection()
-
-        connection.execute("""
-            INSERT INTO users
-            (full_name, email, password_hash, role)
-            VALUES (%s, %s, %s, 'admin')
-        """, (full_name, email, password_hash))
-
-        connection.commit()
-        connection.close()
-
-        return redirect(url_for('main.home'))
-
-    return render_template('create_admin.html')
 
 @main.route('/admin/requests')
 def admin_requests():
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
 
-    if session.get('role') != 'admin':
-        return redirect(url_for('main.home'))
+    denied = login_required('admin')
+    if denied:
+        return denied
 
     connection = get_db_connection()
 
@@ -237,19 +210,15 @@ def admin_requests():
 
     connection.close()
 
-    return render_template(
-        'admin_requests.html',
-        requests=requests
-    )
+    return render_template('admin_requests.html', requests=requests)
+
 
 @main.route('/admin/update-request/<int:request_id>', methods=['POST'])
 def update_request(request_id):
 
-    if 'user_id' not in session:
-        return redirect(url_for('main.home'))
-
-    if session.get('role') != 'admin':
-        return redirect(url_for('main.home'))
+    denied = login_required('admin')
+    if denied:
+        return denied
 
     status = request.form['status']
     admin_reason = request.form.get('admin_reason', '')
@@ -277,33 +246,28 @@ def update_request(request_id):
 @main.route('/admin/record-times/<int:request_id>', methods=['POST'])
 def record_times(request_id):
 
-    if 'user_id' not in session or session.get('role') != 'admin':
-        return redirect(url_for('main.home'))
+    denied = login_required('admin')
+    if denied:
+        return denied
 
-    actual_departure = request.form.get('actual_departure', '')
-    actual_return = request.form.get('actual_return', '')
+    actual_departure = request.form.get('actual_departure') or None
+    actual_return = request.form.get('actual_return') or None
 
     connection = get_db_connection()
 
     result = connection.execute("""
         UPDATE exit_requests
-        SET actual_departure = CASE
-                WHEN %s != '' THEN %s ELSE actual_departure
-            END,
-            actual_return = CASE
-                WHEN %s != '' THEN %s ELSE actual_return
-            END
+        SET actual_departure = COALESCE(%s::timestamp, actual_departure),
+            actual_return    = COALESCE(%s::timestamp, actual_return)
         WHERE id = %s AND status = 'Approved'
-    """, (
-        actual_departure, actual_departure,
-        actual_return, actual_return,
-        request_id
-    ))
+    """, (actual_departure, actual_return, request_id))
+
+    updated = result.rowcount
 
     connection.commit()
     connection.close()
 
-    if result.rowcount == 0:
+    if updated == 0:
         flash('Request not found or not approved.')
     else:
         flash('Actual times recorded successfully.')
